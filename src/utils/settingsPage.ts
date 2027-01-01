@@ -16,6 +16,7 @@ export interface SettingsPageTabLocation {
 }
 
 export type BilibiliTabRequest =
+  | { action: 'copyFavorites'; mid: string; from: number; to: number; resources: string }
   | { action: 'applyPlaybackRate'; rate: number }
   | { action: 'getEvolvedThemeColor' }
 

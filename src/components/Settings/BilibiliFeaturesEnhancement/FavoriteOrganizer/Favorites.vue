@@ -70,6 +70,8 @@ function describeError(error: unknown) {
         return t('common.please_log_in_first')
       case 'account_changed':
         return t('settings.favorite_organizer.account_changed')
+      case 'safari_tab_required':
+        return t('settings.favorite_organizer.safari_tab_required')
       case 'no_rules':
         return t('settings.favorite_organizer.no_rules')
       case 'no_default_folder':

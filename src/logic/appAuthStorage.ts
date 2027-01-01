@@ -1,7 +1,10 @@
 import { watch } from 'vue'
 
+import type { StorageSerializer } from '~/composables/useStorageLocal'
 import { useStorageLocal } from '~/composables/useStorageLocal'
+import { APP_AUTH_SESSION } from '~/constants/appClient'
 import { HDAppKey } from '~/utils/appSign'
+import { sendMessage } from '~/utils/messaging'
 
 export interface AppAuthTokens {
   /** 签发 token 时使用的 APPKEY；旧版 TV 授权没有该字段 */
@@ -24,7 +27,22 @@ export const defaultAppAuthTokens: AppAuthTokens = {
   lastUpdatedAt: null,
 }
 
+// 仅将变更标记写入本地供标签页同步，令牌留在 Safari 会话内存中。
+export const sessionSerializer: StorageSerializer<AppAuthTokens> = {
+  async read() {
+    const value = await sendMessage<undefined, string | null>(APP_AUTH_SESSION, undefined)
+    return value ? JSON.parse(value) : { ...defaultAppAuthTokens }
+  },
+  async write(tokens) {
+    const value = tokens.accessToken ? JSON.stringify(tokens) : null
+    const revision = await sendMessage<string | null, string>(APP_AUTH_SESSION, value)
+    if (!revision) throw new Error('Safari session storage unavailable')
+    return revision
+  },
+}
+
 export const appAuthTokens = useStorageLocal<AppAuthTokens>('appAuthTokens', defaultAppAuthTokens, {
+  serializer: process.env.SAFARI ? sessionSerializer : undefined,
   mergeDefaults: true,
   writeDefaults: false,
 })

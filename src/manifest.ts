@@ -19,7 +19,7 @@ export async function getManifest() {
     name: `${pkg.displayName || pkg.name}${isDev ? ' Dev' : ''}`,
     version: pkg.version,
     description: pkg.description,
-    homepage_url: pkg.homepage,
+    homepage_url: isSafari ? 'https://github.com/shiinayane/BewlyCat-Safari' : pkg.homepage,
     action: {
       default_title: pkg.displayName,
       default_icon: 'assets/icon-512.png',

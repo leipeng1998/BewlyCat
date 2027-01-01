@@ -10,6 +10,7 @@ import api from '~/utils/api'
 import { getBilibiliOriginalTitle } from '~/utils/bilibiliLocale'
 import { rememberDefaultFavoriteFolderId } from '~/utils/favoriteFolderUrl'
 import { getCSRF, getUserID } from '~/utils/main'
+import { requestBilibiliTab } from '~/utils/settingsPage'
 
 export interface FavoriteOrganizerVideo {
   aid: number
@@ -56,6 +57,7 @@ export class FavoriteOrganizerError extends Error {
       | 'account_changed'
       | 'no_rules'
       | 'no_default_folder'
+      | 'safari_tab_required'
       | 'request_failed',
     message?: string,
   ) {
@@ -481,13 +483,31 @@ export async function organizeDefaultFavoriteFolder(
         await delay(REQUEST_INTERVAL, signal)
         assertSameAccount(accountId)
         const batch = pending.slice(start, start + COPY_BATCH_SIZE)
-        const result = await api.favorite.copyFavoriteResources({
-          resources: batch.map((video) => `${video.aid}:${VIDEO_RESOURCE_TYPE}`).join(','),
-          src_media_id: defaultFolder.id,
-          tar_media_id: config.mediaId,
-          mid: accountId,
-          csrf,
-        })
+        const resources = batch.map((video) => `${video.aid}:${VIDEO_RESOURCE_TYPE}`).join(',')
+        let result
+        if (location.protocol === 'safari-web-extension:') {
+          result = await requestBilibiliTab<{
+            code?: number
+            message?: string
+            accountChanged?: boolean
+          }>({
+            action: 'copyFavorites',
+            resources,
+            mid: accountId,
+            from: defaultFolder.id,
+            to: config.mediaId,
+          })
+          if (!result) throw new FavoriteOrganizerError('safari_tab_required')
+          if (result.accountChanged) throw new FavoriteOrganizerError('account_changed')
+        } else {
+          result = await api.favorite.copyFavoriteResources({
+            resources,
+            src_media_id: defaultFolder.id,
+            tar_media_id: config.mediaId,
+            mid: accountId,
+            csrf,
+          })
+        }
         assertSuccess(result)
         folderResult.copied += batch.length
         progress.copied += batch.length
@@ -496,7 +516,8 @@ export async function organizeDefaultFavoriteFolder(
     } catch (error) {
       if (
         signal?.aborted ||
-        (error instanceof FavoriteOrganizerError && error.reason === 'account_changed')
+        (error instanceof FavoriteOrganizerError &&
+          (error.reason === 'account_changed' || error.reason === 'safari_tab_required'))
       )
         throw error
       folderResult.error = error instanceof Error ? error.message : String(error)

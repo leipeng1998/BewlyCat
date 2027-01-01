@@ -66,3 +66,13 @@ _safari_build/
 *.mode1v3
 *.mode2v3
 *.perspectivev3
+
+# Local Safari host and signing material
+*.app/
+*.appex/
+*.dSYM/
+*.pkg
+*.dmg
+*.p12
+*.mobileprovision
+*.provisionprofile

@@ -1,215 +1,135 @@
-# BewlyCat
+# BewlyCat for Safari · 个人自用版
 
 > [!IMPORTANT]
-> ⚠️ **BewlyCat-Safari（Fork 说明）**
+> **个人自用，由 AI（Codex）在本机编译。**
 >
-> 本项目 **BewlyCat-Safari** 是从 **BewlyCat / BewlyBewly** fork 的 Safari 专用维护版本，
-> 主要目标是修复和适配 Safari（macOS）环境下的兼容性问题。
->
-> - 原项目的历史贡献者与许可证信息已完整保留（MIT License）
-> - BewlyCat 上游项目 **不保证** 对 Safari 的完整兼容、测试或持续支持
-> - Safari 相关的问题与适配由本仓库单独维护
->
-> **反馈说明：**
->
-> - 通用功能建议 / 与浏览器无关的问题：请优先反馈至 BewlyCat 上游仓库
-> - Safari 专属问题（兼容性、异常行为等）：请在本仓库提交 issue
->
-> 个人打包请使用 Xcode 打开 `extension-safari-macos/BewlyCat/BewlyCat.xcodeproj` 项目文件
-> 并构建运行，请勿分发。
+> 我用 Codex 在上游 Safari 适配版的基础上修改了代码，并在自己的 Mac 上完成编译和测试。本仓库仅分享源码、测试、构建脚本和文档，不提供编译好的扩展或安装包。
 
-![GitHub Release](https://img.shields.io/github/v/release/keleus/BewlyCat?label=Github) ![Chrome Web Store Version](https://img.shields.io/chrome-web-store/v/oopkfefbgecikmfbbapnlpjidoomhjpl?label=Chrome) ![Edge Addons Version](https://img.shields.io/badge/dynamic/json?color=blue&label=Edge&query=%24.version&url=https%3A%2F%2Fmicrosoftedge.microsoft.com%2Faddons%2Fgetproductdetailsbycrxid%2Faaammfjdfifgnfnbflolojihjfhdploj&prefix=v) ![Firefox Version](https://img.shields.io/amo/v/bewlycat?label=Firefox)
+<p align="center"><img src="./assets/icon-512.png" alt="BewlyCat" width="128"></p>
 
-![Github Downloads](https://img.shields.io/github/downloads/keleus/BewlyCat/total?label=Github%20Downloads) ![Chrome Web Store Users](https://img.shields.io/chrome-web-store/users/oopkfefbgecikmfbbapnlpjidoomhjpl?label=Chrome%20Users) ![Edge Addons Users](https://img.shields.io/badge/dynamic/json?label=Edge%20Users&query=%24.activeInstallCount&url=https%3A%2F%2Fmicrosoftedge.microsoft.com%2Faddons%2Fgetproductdetailsbycrxid%2Faaammfjdfifgnfnbflolojihjfhdploj) ![Firefox Users](https://img.shields.io/amo/users/bewlycat?label=Firefox%20Users)
+面向 macOS Safari 的哔哩哔哩网页扩展。它在 B 站网页内提供自定义首页、播放器增强、评论过滤和收藏夹整理。默认使用 Web 推荐，浏览和播放不需要额外扫码。
 
-此项目基于[BewlyBewly](https://github.com/BewlyBewly/BewlyBewly)开发，并在其基础上进行功能扩充和调整，并合并了一些其他拓展的功能。
+这个个人 Fork 以 [keleus/BewlyCat 1.8.10](https://github.com/keleus/BewlyCat/releases/tag/v1.8.10) 为基础，沿用 [shiinayane 的 Safari 适配](https://github.com/shiinayane/BewlyCat-Safari/tree/3b1c1ac9477f7578c8bcd3446ff16d2d24b5a515)。这里提供**源码、测试和本地构建脚本**。没有预编译安装包，也没有发布到 App Store。
 
-<p align="center" style="margin-bottom: 0px !important;">
-<img width="300" alt="BewlyCat icon" src="./assets/icon-512.png"><br/>
-</p>
+[本次修复](#本次修复) · [功能](#功能) · [构建与安装](#构建与安装) · [权限与隐私](#权限与隐私) · [验证与更新](#验证与更新) · [许可与致谢](#许可与致谢)
 
-<p align="center">只需对您的 Bilibili 主页进行一些小更改即可。</p>
+### 代码来源
 
-## 👋 介绍
+| 项目 | 提供的内容 |
+| --- | --- |
+| [keleus/BewlyCat](https://github.com/keleus/BewlyCat/blob/v1.8.10/README.md) | 首页、播放器、评论与收藏夹等网页功能。原项目说明中保留完整功能列表和其他浏览器的安装方式。 |
+| [shiinayane/BewlyCat-Safari](https://github.com/shiinayane/BewlyCat-Safari/blob/3b1c1ac9477f7578c8bcd3446ff16d2d24b5a515/README.md) | Safari 构建配置、网页请求转发、语言和剪贴板等兼容处理。本分支从该项目的 `3b1c1ac` 继续开发。 |
+| 本分支 | 下列三项修复、回归测试和[本地宿主源码](local-macos)。宿主显示扩展启用状态，并提供进入 Safari 设置的按钮。 |
 
-> [!IMPORTANT]
-> 本插件及Fork代码禁止以任何形式的客户端封装！！！插件的目的是仅优化B站官方网站的使用体验。
->
-> 该项目面向我个人使用习惯修改。当然，欢迎功能建议与bug反馈。
->
-> 浏览器拓展商店上架均同时提交审核，实际更新速度取决于各个商店审核速度。请勿在issue中催促审核，商店异常行为由商店导致！
->
-> 不会打包safari，也不会在项目里做大量的safari only适配，如果有需要欢迎自行打包。
->
-> 本项目由MIT许可在原项目基础上开发，并亦与原作者联系取得了授权，包括上架Chrome应用商店等权利。
+## 本次修复
 
-> [!CAUTION]
-> 为了本项目能够在Github中直接被搜索到，项目将脱离BewlyBewly的Fork网络，成为一个独立的项目。但项目基于BewlyBewly是不变的～项目不会移除历史贡献者和原项目信息。
->
-> B站于2026年1月调整了首页推荐API，请更新至`1.5.6`版本及以上，以适配新的首页推荐，排行榜和分区。
+| 功能 | 使用方式和边界 |
+| --- | --- |
+| App 推荐授权 | Safari 只在浏览器会话内存中保存访问令牌和刷新令牌。点「取消授权」会清除本地令牌，并向 B 站请求撤销。只有服务端确认成功才会提示已撤销。 |
+| 批量整理收藏夹 | 设置页将复制请求交给同一账号的 B 站首页或视频页。只在主页面执行，逐批检查账号。目标收藏夹已经有的视频会跳过。关闭标签页导致结果不明时，不自动重复提交。 |
+| 更新检查 | 「关于」页比对 Safari 适配仓库的 `safari` 分支与本地构建所用的提交。即使版本号没变，也能看到分支变化。检查失败时会显示手动查看入口。 |
 
-## 主要功能异同
+**退出 Safari 会清掉会话内令牌。** 若还希望 B 站撤销这次 App 授权，请在退出前点「取消授权」。网络异常或服务端未确认时，可以前往 [B 站登录设备管理](https://www.bilibili.com/h5/validate/device) 核对相应会话。App 推荐下次启动需重新扫码。Web 推荐不受影响。
 
-### 新增功能
+## 功能
 
-1. 新增视频卡片、顶栏链接后台打开的能力。
-2. 新增默认播放器样式设置，当播放器样式是默认和宽屏的时候会自动滚动到弹幕框与底部平齐。
-3. 新增用户面板大会员权益领取入口。
-4. 新增首页推荐前进后退的能力。
-5. 新增合集播放自动关闭功能（需要在设置里开启），方便挂合集听歌。
-6. 新增web模式推荐按照点赞/播放比例过滤视频的能力（需要设置里开启）
-7. 参考了`Extension for Bilibili Player`插件的快捷键，支持了其中大部分功能的自定义快捷键。
-8. 记住倍速比例功能，开启后会记住上次倍速
-9. 合集视频随机播放功能
-10. 视频详情页稍后再看外置
-11. 自定义暗色基准色，开启后会根据基准色调整暗黑模式的显示
-12. 新增合集视频保持默认播放模式功能
+- **首页与搜索**　切换网页推荐、App 推荐和去个性化搜索，按关键词、UP 主、点赞与播放比例筛选视频。可切换原版首页、调整顶栏和 Dock。
+- **播放器**　提供宽屏布局、画中画、快捷键、倍速记忆、合集播放、沉浸式浏览和视频环境光。局部音量均衡的处理方式见[算法与资源管理](docs/local-loudness.md)。
+- **动态与评论**　支持动态互动、树状回复、分页选项和暗色主题。AI 评论过滤默认关闭。
+- **收藏与稍后再看**　在「设置 → 站内增强 → 收藏与稍后再看」中设置 UP 主、分区或标题规则。手动整理只会复制命中的视频，原收藏保留。整理期间请保留一个已登录相同账号的 [B 站首页](https://www.bilibili.com/) 标签页。
+- **外观与设置**　安装后点工具栏图标打开独立设置页。在「通用」里可分别开关页面、评论、播放器等模块。Safari 版适配了中文语言识别、复制和深色模式，不提供浏览器跨设备设置同步。
 
-13. 局部音量均衡：在「设置 → 播放器 → 声音与画面调节」启用，把不同视频的响度拉向同一目标，同时平滑单个视频内的大小声，并通过播放器组件关闭原生均衡。支持目标响度、强度调整及运行状态显示，详见[算法与资源管理](docs/local-loudness.md)。
+使用其他浏览器可以直接查看上游的 [Chrome](https://chromewebstore.google.com/detail/bewlycat/oopkfefbgecikmfbbapnlpjidoomhjpl)、[Edge](https://microsoftedge.microsoft.com/addons/detail/bewlycat/aaammfjdfifgnfnbflolojihjfhdploj) 和 [Firefox](https://addons.mozilla.org/firefox/addon/bewlycat/) 商店版本。这些商店版本由原项目维护。
 
-14. 收藏夹整理：在「设置 → 站内增强 → 收藏与稍后再看」为收藏夹设置 UP 主、分区、标题关键词组合规则，支持一键三连后自动同步到对应收藏夹，以及手动批量整理默认收藏夹（只复制，不移出默认收藏夹）。
+## 构建与安装
 
-15. Bewly 宽屏：在「设置 → 播放器 → 播放设置」设为默认显示模式，或通过播放器按钮、快捷键切换，可在「设置 → 播放器 → Bewly 宽屏」调整侧栏位置、宽度与标签优先级。
+扩展声明最低 Safari 18。本仓库的本地打包脚本面向 macOS 15 或更高版本。准备 Git、Node.js 24、pnpm 11 和 Apple 命令行工具。使用 Xcode 签名时需安装完整 Xcode。
 
-16. 视频环境光：在「设置 → 播放器 → 视频环境光」启用，在播放页四周投射随画面变化的环境光，仅在默认与宽屏播放器下生效。
+### 1. 从源码构建
 
-17. 沉浸式模式：从首页个性推荐标签栏右侧进入，以 Bewly 宽屏连续播放推荐视频，支持滚轮和键盘切换。
+使用 Git 时执行以下命令。如果手头已有源码压缩包，解压后进入含有 `package.json` 的目录，从第三行开始执行。
 
-18. 插件搜索结果页：在「设置 → 页面 → 搜索」开关，支持去个性化搜索和登录 / 游客身份切换。
-
-19. 评论区树状显示：在「设置 → 站内增强 → 评论」启用，按树状结构展示评论回复，支持多种展示模式和分页方式。
-
-20. 功能模块：在「设置 → 通用」按需开关 Bewly 页面、顶栏、Dock（含悬浮侧栏）、页面样式适配、评论增强、播放器增强和快捷键，可以只保留评论、大会员等单项功能。关闭 Bewly 页面后，视频卡片、壁纸等从属设置一并隐藏，Dock 可独立开关并改为直接跳转 B 站原站页面。
-
-21. 独立设置页：设置统一在网页标签页中修改。点击浏览器工具栏的插件图标、Dock 或侧栏的设置按钮都会打开它，已打开时直接切换过去并定位到对应设置项。
-
-### 删除功能
-
-1. ~~删除了原插件广东话翻译~~广东话翻译由BewlyBewly插件原作者维护（缺少翻译情况下默认显示英文翻译结果）
-2. 删除了内置字体，减少打包体积（14.4M -> 600K）
-3. 删除了旧版顶栏（减少开发成本），并重构了原项目的顶栏组件（功能无差异）
-4. 删除了部分影响功能正常使用的动画（如抽屉打开关闭的动画）
-
-## ⬇️ 安装
-
-### 在线安装
-
-[Chrome应用商店](https://chromewebstore.google.com/detail/oopkfefbgecikmfbbapnlpjidoomhjpl)
-
-[Edge应用商店](https://microsoftedge.microsoft.com/addons/detail/bewlycat/aaammfjdfifgnfnbflolojihjfhdploj):审核周期不定
-
-[Firefox应用商店](https://addons.mozilla.org/en-US/firefox/addon/bewlycat/):已上线～（`1.0.2`版本已经修复抽屉问题）
-
-> [!CAUTION]
-> 审核可能存在延迟，Chrome一般会晚30分钟-15天，Edge一般会晚3-30天，Firefox一般会晚1-30分钟
-
-### 本地安装
-
-[CI](https://github.com/keleus/BewlyCat/actions)：使用最新代码自动构建
-
-[Releases](https://github.com/keleus/BewlyCat/releases)：稳定版
-
-#### Edge 和 Chrome(推荐)
-
-> 确保您下载了 [extension.zip](https://github.com/keleus/BewlyCat/releases)。
-
-在 Edge 浏览器中打开 `edge://extensions` 或者在 Chrome 浏览器中打开 `chrome://extensions` 界面，只需将下载的 `extension.zip` 文件拖放到浏览器中即可完成安装。
-
-<details>
- <summary> Edge & Chrome 的另一种安装方法 </summary>
-
-#### Edge
-
-> 确保您下载了 [extension.zip](https://github.com/keleus/BewlyCat/releases) 并解压缩该文件。
-
-1. 在地址栏输入 `edge://extensions/` 并按回车
-2. 打开 `开发者模式` 并点击 `加载已解压的拓展程序` <br/> <img width="655" alt="image" src="https://user-images.githubusercontent.com/33394391/232246901-e3544c16-bde2-480d-b770-ca5242793963.png">
-3. 在浏览器中加载解压后的扩展文件夹
-
-#### Chrome
-
-> 确保您下载了 [extension.zip](https://github.com/keleus/BewlyCat/releases) 并解压缩该文件。
-
-1. 在地址栏输入 `chrome://extensions/` 并按回车
-2. 打开 `开发者模式` 并点击 `加载已解压的拓展程序` <br/> <img width="655" alt="Snipaste_2022-03-27_18-17-04" src="https://user-images.githubusercontent.com/33394391/160276882-13da0484-92c1-47dd-add8-7655c5c2bf1c.png">
-3. 在浏览器中加载解压后的扩展文件夹
-
-</details>
-
-#### Safari (macOS)
-
-> 需要安装 Xcode（Mac App Store 免费下载），Apple Developer 免费账号即可。
-
-<details>
- <summary> 展开 Safari 构建与安装步骤 </summary>
-
-##### 前置环境
-
-```bash
-# 确保安装了 Xcode 和 Node.js（推荐 v18+）
-# 在项目根目录安装依赖
-pnpm install
-```
-
-##### 步骤一：构建 Web 扩展
-
-```bash
+```sh
+git clone --branch safari https://github.com/leipeng1998/BewlyCat.git
+cd BewlyCat
+pnpm install --frozen-lockfile --ignore-scripts
 pnpm build-safari
 ```
 
-生成 Web 扩展包到 `extension-safari/` 目录。
+产物位于 `extension-safari/`。构建时可能联网下载贡献者图片。下面任选一种加载方式即可。
 
-##### 步骤二：转换为 Xcode 项目
+### 2. 选择加载方式
 
-```bash
-pnpm convert-safari
+**本机个人使用**　运行以下脚本，终端最后一行会输出生成的扩展宿主应用路径。
+
+```sh
+bash local-macos/package.sh
 ```
 
-运行 Apple 的 `safari-web-extension-converter`，生成 Xcode 项目到 `extension-safari-macos/`。
+将生成的 `BewlyCat Safari.app` 移到「应用程序」。这个宿主只负责在 Safari 中注册扩展、打开扩展设置和查询状态，所有网页功能都在 Safari 中运行。它使用本机临时签名，未经 Apple 开发者签名或公证。
 
-##### 步骤三：在 Xcode 中签名并运行
+1. 打开 Safari「设置 → 高级」，勾选「显示网页开发者功能」。
+2. 在「设置 → 开发者」中允许未签名扩展，并按 macOS 提示完成验证。该选项会影响本次会话的所有未签名扩展，退出 Safari 后自动重置。请先检查本机其他扩展。
+3. 打开宿主应用，在 Safari「设置 → 扩展」勾选 BewlyCat。仅授权下方列出的站点，刷新 B 站页面。
+4. 如果退出 Safari 后扩展不可用，重新检查开发者选项和扩展状态。无需重复编译。
 
-```bash
+**只做临时测试**　在 Safari「设置 → 开发者」点「添加临时扩展」，选择上一步的 `extension-safari/`。临时扩展会在退出 Safari 或经过 24 小时后移除。详见 [Apple 的 Safari 扩展运行说明](https://developer.apple.com/documentation/safariservices/running-your-safari-web-extension)。
+
+**使用自己的开发者签名**　安装完整 Xcode 后运行以下命令，再为宿主和扩展两个目标配置同一开发团队以及匹配的唯一 Bundle ID，构建并运行 macOS 目标。
+
+```sh
+pnpm convert-safari
 open extension-safari-macos/BewlyCat/BewlyCat.xcodeproj
 ```
 
-在 Xcode 中：
+### 3. 检查安装
 
-1. 在项目导航栏选中 `BewlyCat` 项目
-2. 进入 **Signing & Capabilities** 选项卡
-3. 在 **Team** 下拉菜单中选择你的 Apple Developer 团队（免费账号即可）
-4. 同样的操作为 `BewlyCat Extension` Target 也设置 Team
-5. 按 **Cmd+R** 构建并运行
-6. Safari 会自动打开并提示启用扩展
+在 B 站首页点扩展图标，确认设置能打开。使用本机打包脚本并按上面的路径安装时，还可以查询 Safari 返回的启用状态。
 
-##### 步骤四：启用扩展
+```sh
+"/Applications/BewlyCat Safari.app/Contents/MacOS/BewlyCat Safari" --status
+```
 
-1. 打开 **Safari → 设置 → 扩展**
-2. 勾选 **BewlyCat**
-3. 访问 `https://www.bilibili.com` 即可看到效果
+`enabled` 代表已启用，`disabled` 代表尚未启用，`unavailable` 代表 Safari 暂时无法返回状态。站点访问仍需在 Safari 里单独确认。
 
-> **提示：**
->
-> - 如果需要配对的 iOS 设备，也可以在 Xcode 中选择 macOS 目标
-> - 如果遇到签名错误，检查 `extension-safari-macos/BewlyCat/BewlyCat.xcodeproj` 中的 Teams 是否正确设置
-> - 构建产物 `extension-safari/` 和 `extension-safari-macos/` 已加入 `.gitignore`，不会提交到仓库
+### 常见问题
 
-</details>
+- **打开应用后只看到状态窗口**　这是宿主的正常界面。选择「打开 Safari 扩展设置」，启用后访问 [B 站首页](https://www.bilibili.com/)。要调整插件功能，请点 Safari 工具栏中的 BewlyCat 图标。
+- **扩展列表里找不到 BewlyCat**　确认宿主已移到「应用程序」并打开过。使用本机临时签名时，请检查这次 Safari 会话是否仍允许未签名的扩展。
+- **已经启用，但网页没有变化**　检查当前 Safari 浏览器个人资料是否启用了 BewlyCat，允许访问下表中的站点，然后重新载入原有标签页。若只剩个别功能不可用，请检查「通用」中的模块开关。
+- **从其他 Safari 版本迁移**　旧版可能在本地保存过 App 令牌。建议先在旧版取消授权并核对 B 站登录设备，再停用旧版。不同扩展标识的存储互相隔离，本分支无法清理其他扩展的数据。
 
-## 🤝 构建项目参考
+## 权限与隐私
 
-查看 [CONTRIBUTING.md](docs/CONTRIBUTING-cmn_CN.md)
+| 权限或网络请求 | 用途 |
+| --- | --- |
+| `*.bilibili.com`、`*.hdslb.com` | 在匹配的 B 站页面加载功能，访问 B 站接口与静态资源。具体页面见[脚本注入范围](src/constants/contentScript.ts)。 |
+| `cookies` | 识别登录状态、账号与站内请求所需的信息。扩展能按操作修改收藏、关注、动态和历史等账号数据。 |
+| `storage` | 保存设置、缓存及标签页之间的变更标记。Safari 的 App 授权令牌保存在会话存储。 |
+| `declarativeNetRequestWithHostAccess` | 对已授权域名的特定请求调整请求头，兼容站内接口。详见[权限清单](src/manifest.ts)和[网络规则](assets/rules.json)。 |
+| GitHub、图片来源和可选服务 | 「关于」页访问 GitHub 公开接口查看更新，贡献者图片、在线壁纸可能访问第三方。开启 AI 评论过滤后，会将待判断的评论等文本发送至 B 站的 Index-Translate 接口，请求不携带登录 Cookie。 |
 
-### BewlyCat&BewlyBewly贡献者
+不需要 App 推荐时可直接使用默认 Web 模式。若已安装其他会重写 B 站首页或播放器的扩展，建议先单独启用一个，以便定位冲突。
 
-[![Contributors](https://contrib.rocks/image?repo=keleus/BewlyCat)](https://github.com/keleus/BewlyCat/graphs/contributors)
+## 验证与更新
 
-## ❤️ 鸣谢
+```sh
+pnpm exec vitest run --maxWorkers=2
+pnpm lint
+pnpm typecheck
+pnpm build-safari
+```
 
-- [BewlyBewly](https://github.com/BewlyBewly/BewlyBewly) - 该项目的基础
-- [vitesse-webext](https://github.com/antfu/vitesse-webext) - 该项目使用的模板
-- [UserScripts/bilibiliHome](https://github.com/indefined/UserScripts/tree/master/bilibiliHome),
-  [bilibili-app-recommend](https://github.com/magicdawn/bilibili-app-recommend) - 获取访问密钥的参考来源
-- [Bilibili-Evolved](https://github.com/the1812/Bilibili-Evolved) - 部分功能实现
-- [bilibili-API-collect](https://github.com/SocialSisterYi/bilibili-API-collect)
-- [PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus)
+测试覆盖 Safari 接口路由、收藏夹复制、会话令牌、撤销响应和更新检测。账号相关测试使用模拟响应，真实撤销结果以 B 站返回为准。自动化检查无法替代 Safari 实机验证。
+
+- 更新本 Fork 时，在工作区干净的情况下执行 `git pull --ff-only`，重新安装锁定依赖并构建。更新前可先在扩展设置里导出配置。
+- 「关于」页跟踪 [Safari 适配来源](https://github.com/shiinayane/BewlyCat-Safari/commits/safari)，不会自动安装新代码。维护者合入新的适配提交后，应同步更新 [package.json](package.json) 的 `safariBaseCommit`，再运行上面的检查。
+- 提交问题时请提供 Safari 版本、复现步骤和相关设置。请勿附带 Cookie、二维码、访问令牌或含有个人资料的完整日志。
+
+## 许可与致谢
+
+这是浏览器扩展的个人维护分支。保留了原项目版权声明和[完整许可条款](LICENSE)。请遵守上游关于独立客户端、封装及分发的限制。仅在本地构建供个人使用，不分发编译产物。
+
+感谢 [BewlyBewly](https://github.com/BewlyBewly/BewlyBewly)、[keleus/BewlyCat](https://github.com/keleus/BewlyCat)、[shiinayane/BewlyCat-Safari](https://github.com/shiinayane/BewlyCat-Safari) 和[历代贡献者](https://github.com/keleus/BewlyCat/graphs/contributors)。
+
+项目也参考了 [vitesse-webext](https://github.com/antfu/vitesse-webext)、[bilibiliHome](https://github.com/indefined/UserScripts/tree/master/bilibiliHome)、[bilibili-app-recommend](https://github.com/magicdawn/bilibili-app-recommend)、[Bilibili-Evolved](https://github.com/the1812/Bilibili-Evolved)、[bilibili-API-collect](https://github.com/SocialSisterYi/bilibili-API-collect) 和 [PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus)。更多开发信息见[上游贡献指南](docs/CONTRIBUTING-cmn_CN.md)。

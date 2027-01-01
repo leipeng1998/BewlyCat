@@ -9,9 +9,11 @@ import { settings } from '~/logic'
 import type { BrowserInfo } from '~/utils/browserInfo'
 import { GET_BROWSER_INFO_MESSAGE, getBrowserInfo } from '~/utils/browserInfo'
 import { sendMessage } from '~/utils/messaging'
+import { isSafariRuntime } from '~/utils/safariRuntime'
+import { checkSafariUpdate, safariHistory, safariRepo } from '~/utils/safariUpdate'
 
 import licenseText from '../../../../LICENSE?raw'
-import { version } from '../../../../package.json'
+import { safariBaseCommit, version } from '../../../../package.json'
 import SettingsItem from '../components/SettingsItem.vue'
 import SettingsItemGroup from '../components/SettingsItemGroup.vue'
 import SettingsSwitch from '../components/SettingsSwitch.vue'
@@ -29,6 +31,9 @@ interface ThirdPartyLicense {
 const THIRD_PARTY_LICENSE_BUILDS = ['content', 'inject', 'background']
 
 const hasNewVersion = ref<boolean>(false)
+const safari = location.protocol === 'safari-web-extension:' || isSafariRuntime()
+const updatesUrl = safari ? safariHistory : 'https://github.com/keleus/BewlyCat/releases'
+const checkFailed = ref(false)
 const contributorsImageFailed = ref(false)
 const contributorsImageUsingCloud = ref(false)
 const contributorsImageSrc = ref(browser.runtime.getURL('/assets/contributors.svg'))
@@ -53,6 +58,12 @@ onMounted(async () => {
 })
 
 async function checkGitHubRelease() {
+  if (safari) {
+    const status = await checkSafariUpdate()
+    hasNewVersion.value = status === 'changed'
+    checkFailed.value = status === 'unknown'
+    return
+  }
   const apiUrl = `https://api.github.com/repos/keleus/BewlyCat/releases/latest`
 
   try {
@@ -135,7 +146,7 @@ async function handleCopyEnvironmentInfo() {
 
         <a
           v-if="hasNewVersion"
-          href="https://github.com/keleus/BewlyCat/releases"
+          :href="updatesUrl"
           target="_blank"
           pos="absolute bottom-0 right-0"
           transform="translate-x-50%"
@@ -154,13 +165,17 @@ async function handleCopyEnvironmentInfo() {
         </p>
         <p text-center>
           <a
-            href="https://github.com/keleus/BewlyCat/releases"
+            :href="updatesUrl"
             target="_blank"
             un-text="sm color-$bew-text-2 hover:color-$bew-text-3"
           >
             v{{ version }}
+            <span v-if="safari"> · Safari {{ safariBaseCommit.slice(0, 7) }}</span>
           </a>
         </p>
+        <a v-if="checkFailed" :href="updatesUrl" target="_blank" rel="noopener noreferrer">
+          {{ t('settings.update_check_failed') }}
+        </a>
       </section>
 
       <section class="about-maintenance">
@@ -200,7 +215,9 @@ async function handleCopyEnvironmentInfo() {
           </h3>
           <div grid="~ xl:cols-6 lg:cols-5 md:cols-4 cols-3 gap-2">
             <a
-              href="https://github.com/keleus/BewlyCat"
+              :href="
+                safari ? 'https://github.com/' + safariRepo : 'https://github.com/keleus/BewlyCat'
+              "
               target="_blank"
               class="link-card"
               bg="black dark:white !opacity-10 !hover:opacity-20"

@@ -2,7 +2,7 @@ import type Browser from 'webextension-polyfill'
 import browser from 'webextension-polyfill'
 
 import type { AppClientEndpoint, AppClientRequest } from '~/constants/appClient'
-import { APP_CLIENT_REQUEST } from '~/constants/appClient'
+import { APP_AUTH_SESSION, APP_CLIENT_REQUEST } from '~/constants/appClient'
 import { signAppParams } from '~/utils/appSign'
 import { onMessage } from '~/utils/messaging'
 
@@ -33,6 +33,12 @@ const APP_CLIENT_ENDPOINTS: Record<AppClientEndpoint, AppClientEndpointConfig> =
   qrcodePoll: {
     url: 'https://passport.bilibili.com/x/passport-tv-login/qrcode/poll',
     method: 'POST',
+    profile: 'login',
+  },
+  revokeToken: {
+    url: 'https://passport.bilibili.com/x/passport-login/revoke',
+    method: 'POST',
+    form: true,
     profile: 'login',
   },
   refreshTokenV3: {
@@ -155,7 +161,7 @@ const APP_CLIENT_HEADER_RULES: { id: number; regexFilter: string; userAgent: str
   {
     id: 1002,
     regexFilter:
-      '^https://passport\\.bilibili\\.com/(x/passport-tv-login/qrcode/|api/v[23]/oauth2/refresh_token)',
+      '^https://passport\\.bilibili\\.com/(x/passport-tv-login/qrcode/|x/passport-login/revoke|api/v[23]/oauth2/refresh_token)',
     userAgent: DART_USER_AGENT,
   },
   {
@@ -230,7 +236,7 @@ async function requestAppClient(
   const attempt: ApiRequestAttempt = { url: target.url, method: target.method, credentials: 'omit' }
   const reportFailure = (failure: { response?: unknown; error?: unknown }) => {
     // 扫码轮询在用户确认前会持续返回非零状态，不属于接口故障。
-    if (!endpoint.startsWith('qrcode'))
+    if (!endpoint.startsWith('qrcode') && endpoint !== 'revokeToken')
       void reportApiFailure(sender, 'app', endpoint, attempt, startedAt, failure)
   }
 
@@ -243,6 +249,7 @@ async function requestAppClient(
     attempt.body = target.form ? signedParams : undefined
     const response = await fetch(attempt.url, {
       method: target.method,
+      redirect: endpoint === 'revokeToken' ? 'error' : 'follow',
       credentials: 'omit',
       signal: controller.signal,
       headers: target.form
@@ -309,6 +316,16 @@ async function requestAppClient(
   }
 }
 
+// Safari 内容脚本无法直接读写 storage.session，后台仅代理本扩展的 App 授权项。
+export async function appAuthSession(value: string | null | undefined) {
+  const area = browser.storage.session
+  if (value === undefined) return (await area.get(APP_AUTH_SESSION))[APP_AUTH_SESSION] ?? null
+  if (value === null) await area.remove(APP_AUTH_SESSION)
+  else await area.set({ [APP_AUTH_SESSION]: value })
+  return crypto.randomUUID()
+}
+
 export function setupAppClient() {
+  if (process.env.SAFARI) onMessage(APP_AUTH_SESSION, appAuthSession)
   onMessage<AppClientRequest>(APP_CLIENT_REQUEST, requestAppClient)
 }

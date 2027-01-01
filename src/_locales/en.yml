@@ -150,6 +150,7 @@ player_screenshot:
   failed: Failed to capture screenshot
   video_unavailable: The current video frame is unavailable
 settings:
+  update_check_failed: Could not check for updates. View the Safari commit history.
   ambilight:
     title: Video Ambient Light
     enable: Enable ambient light
@@ -1074,9 +1075,8 @@ settings:
     Automatically switch from App mode to Web mode when App recommendation fails.
   authorize_app: Authorize BewlyCat to use the access key
   authorize_app_desc: >
-    After authentication, you will receive video recommendations based on
-    Bilibili's app recommendation algorithm. The access key is valid for about
-    one month; re-authorize BewlyCat after it expires.
+    Scan to use App recommendations. Safari keeps the tokens in memory until you quit.
+    To revoke access on Bilibili, choose Revoke before quitting Safari.
   authorize_app_more_info_access_key: More information about the access key
   scan_qrcode_desc: >-
     Use the Bilibili mobile app to scan this QR code in order to authorize the
@@ -1115,6 +1115,7 @@ settings:
   filter_clear: Clear
   filter_collapse: Collapse
   favorite_organizer:
+    safari_tab_required: Open or refresh the signed-in Bilibili homepage in Safari and try again. Already copied videos will be skipped.
     quick_favorite: Quick favorite shortcut
     quick_favorite_desc: 'Press the shortcut ({key}) on a video page to favorite the video into the default folder and every folder matching your rules. You can customize the key in Shortcuts settings.'
     auto_check_dialog: Auto-check folders in native favorite dialog
@@ -1713,6 +1714,9 @@ settings:
   group_visual_effects: Visual Effects
   visibility: Show
 auth:
+  revoked: Bilibili confirmed revocation of App access.
+  revoke_unconfirmed: Local access cleared. Bilibili did not confirm revocation. Check this App login in device management.
+  logout_failed: Web sign-out failed. Reload and try again.
   auth_access_key_first: Before doing this, authorize BewlyCat to use the access key.
 topbar:
   top_bar_switcher: Bilibili/BewlyCat top bar switcher

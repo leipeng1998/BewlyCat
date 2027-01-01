@@ -4,7 +4,7 @@ import {
   setUselessFeedCardBlockerEnabled,
   shouldEnableUselessFeedCardBlocker,
 } from '~/contentScripts/features/blockUselessFeedCards'
-import { appAuthTokens, localSettings, settings } from '~/logic'
+import { appAuthTokens, localSettings, resetAppAuthTokens, settings } from '~/logic'
 import {
   detachOriginalBilibiliTopBar,
   ensureOriginalBilibiliTopBarAppended,
@@ -177,7 +177,7 @@ export function setupNecessarySettingsWatchers() {
       if (!token) return
 
       // Clear accessKey if not logged in
-      if (!getUserID()) appAuthTokens.value.accessToken = ''
+      if (!getUserID()) resetAppAuthTokens()
     },
     { immediate: true },
   )

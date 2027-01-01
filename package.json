@@ -106,6 +106,7 @@
     "*.{json,jsonc,css,scss,html,md,yml,yaml}": "oxfmt --no-error-on-unmatched-pattern"
   },
   "packageManager": "pnpm@11.17.0",
+  "safariBaseCommit": "3b1c1ac9477f7578c8bcd3446ff16d2d24b5a515",
   "webExt": {
     "run": {
       "keepProfileChanges": true,

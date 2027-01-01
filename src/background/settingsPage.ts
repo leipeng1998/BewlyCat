@@ -1,4 +1,4 @@
-import type { Tabs } from 'webextension-polyfill'
+import type { Runtime, Tabs } from 'webextension-polyfill'
 import browser from 'webextension-polyfill'
 
 import type { SettingsNavigationTarget } from '~/composables/useAppProvider'
@@ -79,19 +79,33 @@ async function openSettingsPage(target?: SettingsNavigationTarget, sourceTab?: T
   if (tab.id !== undefined) recentlyCreatedTab = { tabId: tab.id, createdAt: Date.now() }
 }
 
-async function forwardToRecentBilibiliTab(request: BilibiliTabRequest) {
-  const tabs = await browser.tabs.query({ url: '*://*.bilibili.com/*' })
+async function forwardToRecentBilibiliTab(
+  request: BilibiliTabRequest,
+  sender?: Runtime.MessageSender,
+) {
+  const writing = request.action === 'copyFavorites'
+  if (writing && sender?.url?.split(/[?#]/)[0] !== browser.runtime.getURL(SETTINGS_PAGE_PATH))
+    return undefined
+  const tabs = await browser.tabs.query({
+    url: writing ? 'https://www.bilibili.com/*' : '*://*.bilibili.com/*',
+  })
   tabs.sort((a, b) => (b.lastAccessed ?? 0) - (a.lastAccessed ?? 0))
 
   for (const tab of tabs) {
     if (tab.id === undefined) continue
     try {
-      const result = await browser.tabs.sendMessage(tab.id, {
-        type: BILIBILI_TAB_REQUEST_MESSAGE,
-        data: request,
-      })
+      const result = await browser.tabs.sendMessage(
+        tab.id,
+        {
+          type: BILIBILI_TAB_REQUEST_MESSAGE,
+          data: request,
+        },
+        writing ? { frameId: 0 } : {},
+      )
       if (result !== undefined) return result
     } catch {
+      // 写入后页面关闭时无法确认结果，不在其他标签页重放。
+      if (writing) return undefined
       // 标签页已休眠或没有内容脚本，继续尝试下一个。
     }
   }

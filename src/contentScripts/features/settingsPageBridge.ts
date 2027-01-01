@@ -1,8 +1,33 @@
+import api from '~/utils/api'
+import { getCSRF, getUserID } from '~/utils/main'
 import { getVideoElement, setPlaybackRate } from '~/utils/player'
 import type { BilibiliTabRequest } from '~/utils/settingsPage'
 import { BILIBILI_TAB_REQUEST_MESSAGE } from '~/utils/settingsPage'
 
-function handleRequest(request: BilibiliTabRequest) {
+export function handleRequest(request: BilibiliTabRequest) {
+  if (request.action === 'copyFavorites') {
+    if (window.top !== window || location.origin !== 'https://www.bilibili.com') return undefined
+    const { mid, from, to, resources } = request
+    const csrf = getCSRF()
+    if (!mid || mid !== getUserID() || !csrf) return { accountChanged: true }
+    if (
+      !Number.isSafeInteger(from) ||
+      !Number.isSafeInteger(to) ||
+      from <= 0 ||
+      to <= 0 ||
+      from === to ||
+      typeof resources !== 'string' ||
+      !/^\d+:2(?:,\d+:2){0,49}$/.test(resources)
+    )
+      return undefined
+    return api.favorite.copyFavoriteResources({
+      resources,
+      src_media_id: from,
+      tar_media_id: to,
+      mid,
+      csrf,
+    })
+  }
   if (request.action === 'applyPlaybackRate') {
     const video = getVideoElement()
     return video && setPlaybackRate(request.rate, video) ? true : undefined

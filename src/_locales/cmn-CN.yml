@@ -150,6 +150,7 @@ player_screenshot:
   failed: 截图失败
   video_unavailable: 当前视频画面不可用
 settings:
+  update_check_failed: 无法检查更新，点此查看 Safari 分支记录
   ambilight:
     title: 视频环境光
     enable: 启用视频环境光
@@ -1203,7 +1204,7 @@ settings:
     当 App 推荐失败时自动切换至 Web 模式。
   authorize_app: 授权 BewlyCat 使用 access key
   authorize_app_desc: |
-    授权使用后能在首页推送 Bilibili App 端算法的推荐视频，授权 key 有效期约为一个月，过后记得重新授权获取 access key。
+    扫码后可使用 App 推荐。Safari 只在本次会话中保存令牌，退出后需要重新扫码。若要撤销服务器授权，请在退出前点击「取消授权」。
   authorize_app_more_info_access_key: 关于 access key
   scan_qrcode_desc: 使用 Bilibili 移动应用程序扫描此二维码，以授权获取 access key。
   show_recommendation_filter_entry: 显示推荐过滤入口
@@ -1239,6 +1240,7 @@ settings:
   filter_clear: 清空
   filter_collapse: 收起
   favorite_organizer:
+    safari_tab_required: 请在 Safari 中打开或刷新已登录的 B 站首页，再重新整理。已复制的视频会自动跳过。
     quick_favorite: 快速收藏快捷键
     quick_favorite_desc: 在视频页按快捷键（当前：{key}）一键将视频加入默认收藏夹及规则命中的收藏夹。可在「快捷键」设置中修改按键。
     auto_check_dialog: 原生收藏弹窗自动勾选
@@ -1641,6 +1643,9 @@ settings:
   group_fonts: 字体
   group_visual_effects: 视觉效果
 auth:
+  revoked: B 站已确认撤销 App 授权。
+  revoke_unconfirmed: 本地授权已清除，B 站尚未确认撤销。请前往哔哩哔哩的登录设备管理，检查这次 App 登录。
+  logout_failed: 网页退出失败，请刷新后重试。
   auth_access_key_first: 在这之前请先授权 BewlyCat 使用 access key
 topbar:
   top_bar_switcher: Bilibili/BewlyCat 顶栏切换器

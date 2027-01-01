@@ -4,7 +4,7 @@ import Vue from '@vitejs/plugin-vue'
 import AutoImport from 'unplugin-auto-import/vite'
 import type { Plugin, UserConfig } from 'vite'
 
-import { buildCommit, isDev, isFirefox, r } from './scripts/utils.ts'
+import { buildCommit, isDev, isFirefox, isSafari, r } from './scripts/utils.ts'
 
 // unplugin-vue-i18n 按 config.isProduction 选择消息格式：开发模式下每条消息都编译为带 start/end/loc/source
 // 位置信息的完整 AST，4 个语言约 3.5 MB，是生产格式的十倍左右，显著拖慢内容脚本与设置页的构建。
@@ -76,6 +76,7 @@ export function createSharedConfig(): UserConfig {
         __BUILD_COMMIT__: JSON.stringify(buildCommit),
         'process.env.NODE_ENV': JSON.stringify(isDev ? 'development' : 'production'),
         'process.env.FIREFOX': JSON.stringify(isFirefox),
+        'process.env.SAFARI': JSON.stringify(isSafari),
         __VUE_OPTIONS_API__: JSON.stringify(true),
         __VUE_PROD_DEVTOOLS__: JSON.stringify(false),
         preventAssignment: true,

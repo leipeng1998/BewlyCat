@@ -8,8 +8,23 @@ import { clearApiFailureIfSucceeded, recordBackgroundUnavailable } from './apiDi
 import { HDAppKey } from './appSign'
 import { sendMessage } from './messaging'
 
-export function revokeAccessKey() {
+export async function revokeAccessKey(): Promise<boolean> {
+  const { accessToken, refreshToken, mid } = appAuthTokens.value
+  // 先清除并替换快照，防止撤销期间到达的刷新响应恢复旧授权。
   resetAppAuthTokens()
+  if (!accessToken) return !refreshToken
+
+  try {
+    // 只撤销这次 App 授权，不发送网页会话 Cookie，也不记录令牌到诊断日志。
+    const result = await sendMessage<AppClientRequest, { code: number }>(APP_CLIENT_REQUEST, {
+      endpoint: 'revokeToken',
+      mid,
+      params: { access_token: accessToken, mid, local_id: '0', mobi_app: HDAppKey.mobiApp },
+    })
+    return result?.code === 0
+  } catch {
+    return false
+  }
 }
 
 /** APP 接口交由后台按 PiliPlus 的请求方式签名并发出，参数无需在页面侧签名 */

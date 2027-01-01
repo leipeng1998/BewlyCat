@@ -119,8 +119,9 @@ function handleAuthorize() {
   showQRCodeDialog.value = true
 }
 
-function handleRevoke() {
-  revokeAccessKey()
+async function handleRevoke() {
+  if (await revokeAccessKey()) toast.success(t('auth.revoked'))
+  else toast.warning(t('auth.revoke_unconfirmed'), { timeout: false })
 }
 
 function handleCloseQRCodeDialog() {

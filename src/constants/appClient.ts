@@ -1,9 +1,11 @@
 export const APP_CLIENT_REQUEST = 'bewly-app-client-request'
+export const APP_AUTH_SESSION = 'bewly-app-auth-session'
 
 /** 后台只接受固定的 APP 接口，不透传任意 URL */
 export type AppClientEndpoint =
   | 'qrcodeAuthCode'
   | 'qrcodePoll'
+  | 'revokeToken'
   | 'refreshTokenV3'
   | 'refreshTokenV2'
   | 'feedIndex'

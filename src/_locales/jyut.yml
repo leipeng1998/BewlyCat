@@ -150,6 +150,7 @@ player_screenshot:
   failed: 截圖失敗
   video_unavailable: 而家嘅影片畫面用唔到
 settings:
+  update_check_failed: 檢查唔到更新，撳呢度睇 Safari 分支紀錄
   ambilight:
     title: 影片環境光
     enable: 啟用影片環境光
@@ -1017,8 +1018,7 @@ settings:
     當手機版推介壞咗嗰陣自動切換到網頁模式。
   authorize_app: 授權 BewlyCat 使用 access key
   authorize_app_desc: >
-    授咗權嘅話，你就會收到基於 Bilibili 手機版推介演算法所推介嘅內容，兼且授權 key 只有約一個月有效期，到期後記得要重新授權嚟取得存取
-    access key。
+    掃碼後可以用 App 推介。退出 Safari 後要重新掃碼。如果想撤銷伺服器授權，請喺退出之前撳「解除授權」。
   authorize_app_more_info_access_key: 關於 access key
   scan_qrcode_desc: 用 Bilibili 流動應用程式去 scan 呢個 QR code 愛嚟授權取得 access key。
   show_recommendation_filter_entry: 顯示推介過濾入口
@@ -1054,6 +1054,7 @@ settings:
   filter_clear: 清空
   filter_collapse: 收起
   favorite_organizer:
+    safari_tab_required: 請用 Safari 開啟或者重新整理已登入嘅 B 站首頁，再試過。已複製嘅影片會自動略過。
     quick_favorite: 快速收藏快捷鍵
     quick_favorite_desc: 喺影片頁按快捷鍵（而家：{key}）一鍵將影片加入預設收藏夾同符合規則嘅收藏夾。可以喺「快捷鍵」設定入面改按鍵。
     auto_check_dialog: 原生收藏彈窗自動剔選
@@ -1656,6 +1657,9 @@ settings:
   group_search_results: 搜尋結果
   visibility: 顯示
 auth:
+  revoked: B 站已確認取消 App 授權。
+  revoke_unconfirmed: 已經清除本機授權，B 站未確認取消。請去登入裝置管理檢查今次 App 登入。
+  logout_failed: 網頁登出失敗，請重新整理再試。
   auth_access_key_first: 整之前記得先授權 BewlyCat 去用 access key
 topbar:
   top_bar_switcher: Bilibili/BewlyCat 頂欄切換掣

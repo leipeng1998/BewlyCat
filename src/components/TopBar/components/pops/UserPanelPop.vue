@@ -2,6 +2,7 @@
 import DOMPurify from 'dompurify'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
+import { useToast } from 'vue-toastification'
 
 import { settings } from '~/logic'
 import { useTopBarStore } from '~/stores/topBarStore'
@@ -36,6 +37,7 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
+const toast = useToast()
 
 const topBarStore = useTopBarStore()
 const { hasBCoinToReceive } = storeToRefs(topBarStore)
@@ -140,20 +142,28 @@ onMounted(() => {
   }
 })
 
+let loggingOut = false
 async function logout() {
-  revokeAccessKey()
+  if (loggingOut) return
+  loggingOut = true
+  const revoked = revokeAccessKey()
 
-  // 立即更新登录状态，让顶栏立即显示未登录状态
-  topBarStore.isLogin = false
-  topBarStore.cleanup()
-
-  api.auth
-    .logout({
-      biliCSRF: getCSRF(),
-    })
-    .then(() => {
-      location.reload()
-    })
+  try {
+    const [confirmed, result] = await Promise.all([
+      revoked,
+      api.auth.logout({ biliCSRF: getCSRF() }).catch(() => undefined),
+    ])
+    if (!confirmed) window.alert(t('auth.revoke_unconfirmed'))
+    if (result?.code !== 0) {
+      toast.error(t('auth.logout_failed'))
+      return
+    }
+    topBarStore.isLogin = false
+    topBarStore.cleanup()
+    location.reload()
+  } finally {
+    loggingOut = false
+  }
 }
 
 const levelIcons: string[] = [
